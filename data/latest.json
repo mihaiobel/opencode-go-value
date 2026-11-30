@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-11-29",
+    "as_of": "2026-11-30",
     "aa_index_version": "Artificial Analysis Intelligence Index v4.3.2",
     "plan": "opencode-go ($10/month)",
     "source_urls": [
@@ -61,6 +61,10 @@
       "longcat-2.5-preview-free",
       "minimax-m3.1-flash-free",
       "beam-free"
+    ],
+    "new_models": [
+      "step-5",
+      "hy4-flash"
     ]
   },
   "models": [
@@ -338,19 +342,6 @@
       "free": false
     },
     {
-      "id": "step-5-preview",
-      "monthly_limit_usd": 15.0,
-      "requests_per_5h": 426.0,
-      "price_in": 1,
-      "price_out": 2.7,
-      "price_cached": 0.1,
-      "aa_intelligence": 44,
-      "aa_speed_tps": 89.2,
-      "aa_cost_per_task": 1.03,
-      "aa_status": "mapped_step-5",
-      "free": false
-    },
-    {
       "id": "beam-free",
       "monthly_limit_usd": null,
       "requests_per_5h": null,
@@ -431,20 +422,6 @@
       "free": false
     },
     {
-      "id": "hy4-flash-free",
-      "monthly_limit_usd": null,
-      "requests_per_5h": null,
-      "price_in": 0.0,
-      "price_out": 0.0,
-      "price_cached": 0.0,
-      "aa_intelligence": null,
-      "aa_speed_tps": null,
-      "aa_cost_per_task": null,
-      "aa_status": "no_data",
-      "free": true,
-      "excluded_reason": "Free for a limited time only, no own Artificial Analysis page, no benchmark data."
-    },
-    {
       "id": "qwen4-max",
       "monthly_limit_usd": 15.0,
       "requests_per_5h": 463.0,
@@ -458,26 +435,38 @@
       "free": false
     },
     {
-      "id": "hungerg-free",
-      "monthly_limit_usd": null,
-      "requests_per_5h": null,
-      "price_in": 0.0,
-      "price_out": 0.0,
-      "price_cached": 0.0,
-      "aa_intelligence": null,
-      "aa_speed_tps": null,
-      "aa_cost_per_task": null,
-      "aa_status": "no_data",
-      "free": true,
-      "excluded_reason": "Free for a limited time only, no own Artificial Analysis page, no benchmark data."
-    },
-    {
       "id": "longcat-2.5",
       "monthly_limit_usd": 60.0,
       "requests_per_5h": 11400.0,
       "price_in": 0.3,
       "price_out": 1.2,
       "price_cached": 0.006,
+      "aa_intelligence": null,
+      "aa_speed_tps": null,
+      "aa_cost_per_task": null,
+      "aa_status": "no_data",
+      "free": false
+    },
+    {
+      "id": "hy4-flash",
+      "monthly_limit_usd": 100.0,
+      "requests_per_5h": 60700.0,
+      "price_in": 0.07,
+      "price_out": 0.281,
+      "price_cached": 0.003,
+      "aa_intelligence": null,
+      "aa_speed_tps": null,
+      "aa_cost_per_task": null,
+      "aa_status": "no_data",
+      "free": false
+    },
+    {
+      "id": "step-5",
+      "monthly_limit_usd": 15.0,
+      "requests_per_5h": 426.0,
+      "price_in": 1,
+      "price_out": 2.7,
+      "price_cached": 0.1,
       "aa_intelligence": null,
       "aa_speed_tps": null,
       "aa_cost_per_task": null,
