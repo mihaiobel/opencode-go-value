@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-12-02",
+    "as_of": "2026-12-03",
     "aa_index_version": "Artificial Analysis Intelligence Index v4.3.2",
     "plan": "opencode-go ($10/month)",
     "source_urls": [
@@ -61,9 +61,6 @@
       "longcat-2.5-preview-free",
       "minimax-m3.1-flash-free",
       "beam-free"
-    ],
-    "new_models": [
-      "beam-contributor"
     ]
   },
   "models": [
@@ -342,8 +339,8 @@
     },
     {
       "id": "gemini-4-argon",
-      "monthly_limit_usd": 30.0,
-      "requests_per_5h": 283.0,
+      "monthly_limit_usd": 15.0,
+      "requests_per_5h": 142.0,
       "price_in": 4,
       "price_out": 20,
       "price_cached": 0.2,
