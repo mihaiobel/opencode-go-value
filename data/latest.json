@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-12-03",
+    "as_of": "2026-12-04",
     "aa_index_version": "Artificial Analysis Intelligence Index v4.3.2",
     "plan": "opencode-go ($10/month)",
     "source_urls": [
@@ -61,6 +61,10 @@
       "longcat-2.5-preview-free",
       "minimax-m3.1-flash-free",
       "beam-free"
+    ],
+    "new_models": [
+      "glm-5.4",
+      "minimax-m4"
     ]
   },
   "models": [
@@ -436,6 +440,32 @@
       "price_in": 0,
       "price_out": 0,
       "price_cached": 0,
+      "aa_intelligence": null,
+      "aa_speed_tps": null,
+      "aa_cost_per_task": null,
+      "aa_status": "no_data",
+      "free": false
+    },
+    {
+      "id": "glm-5.4",
+      "monthly_limit_usd": 15.0,
+      "requests_per_5h": 198.0,
+      "price_in": 1.4,
+      "price_out": 4.4,
+      "price_cached": 0.26,
+      "aa_intelligence": null,
+      "aa_speed_tps": null,
+      "aa_cost_per_task": null,
+      "aa_status": "no_data",
+      "free": false
+    },
+    {
+      "id": "minimax-m4",
+      "monthly_limit_usd": 15.0,
+      "requests_per_5h": 790.0,
+      "price_in": 0.8,
+      "price_out": 3.1,
+      "price_cached": 0.05,
       "aa_intelligence": null,
       "aa_speed_tps": null,
       "aa_cost_per_task": null,
