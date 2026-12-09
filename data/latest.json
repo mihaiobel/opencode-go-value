@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-12-08",
+    "as_of": "2026-12-09",
     "aa_index_version": "Artificial Analysis Intelligence Index v4.3.2",
     "plan": "opencode-go ($10/month)",
     "source_urls": [
@@ -42,6 +42,7 @@
       "gemini-embedding-2",
       "gpt-6-luna-decision",
       "jev-1.14",
+      "muse-ember-1.1-free",
       "qwen3-embedding-8b",
       "text-embedding-3-small"
     ],
