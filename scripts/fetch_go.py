@@ -21,6 +21,9 @@ What it does
 6. Prints the updated JSON to stdout. Diagnostics go to stderr, so stdout stays
    valid JSON and can be redirected straight into ``data/latest.json``.
 
+The console table was reworked again in 2026-12 (model name as element text, id in
+``data-model``); both layouts are understood.
+
 History: until 2026-11 the data came from ``/docs/go/`` (tables with
 ``data-plan-panel``). That page was restructured (now a redirect to
 ``/docs/console/go/`` without the limits), hence the switch to the console page.
@@ -118,11 +121,14 @@ def parse_console_rows(html: str) -> list[dict]:
         raise ValueError("Go limits table (requests / monthly usage) not found on console page")
 
     rows: list[dict] = []
-    for row in re.findall(r"(?is)<tr\b[^>]*>(.*?)</tr>", table):
-        title = re.search(r'data-layer="model-name"[^>]*\btitle="([^"]*)"', row)
-        if not title:
+    for attrs, row in re.findall(r"(?is)<tr\b([^>]*)>(.*?)</tr>", table):
+        if 'data-allowance-type="requests"' not in row or "<td" not in row:
             continue  # header row or unrelated row
-        name = unescape(title.group(1)).strip()
+        name = _row_name(row)
+        model_attr = re.search(r'\bdata-model="([^"]+)"', attrs)
+        model_id = unescape(model_attr.group(1)).strip() if model_attr else None
+        if not name and not model_id:
+            raise ValueError("Go limits row without model name or data-model id")
 
         values: dict[str, object] = {}
         for kind in ("requests", "usage"):
@@ -131,11 +137,12 @@ def parse_console_rows(html: str) -> list[dict]:
             summary = re.search(r'<span class="sr-only">([^<]*)</span>', cell.group(1)) if cell else None
             go = re.search(r"(?:^|;)\s*Go:\s*([^;]+)", unescape(summary.group(1))) if summary else None
             if go is None:
-                raise ValueError(f"no Go value for {name!r} ({kind}) on console page")
+                raise ValueError(f"no Go value for {name or model_id!r} ({kind}) on console page")
             values[kind] = _num(go.group(1))
 
         rows.append({
-            "name": name,
+            "name": name or model_id,
+            "model_id": model_id,
             "requests_per_5h": values["requests"],
             "monthly_limit_usd": values["usage"],
         })
@@ -143,6 +150,18 @@ def parse_console_rows(html: str) -> list[dict]:
     if not rows:
         raise ValueError("Go limits table contained no model rows")
     return rows
+
+
+def _row_name(row: str) -> str:
+    """Display name of a limits row: element text, or the older ``title`` attribute."""
+    tag = re.search(r'(?is)<([a-z0-9]+)\b([^>]*\bdata-layer="model-name"[^>]*)>(.*?)</\1>', row)
+    if not tag:
+        return ""
+    text = _strip_tags(tag.group(3))
+    if text:
+        return text
+    title = re.search(r'\btitle="([^"]*)"', tag.group(2))
+    return unescape(title.group(1)).strip() if title else ""
 
 
 def _api_prices(model: dict) -> tuple:
@@ -171,10 +190,12 @@ def build_catalog(rows: list[dict], api_models: list[dict],
             index.setdefault(_norm(m["name"]), m)
 
     catalog: dict[str, dict] = {}
+    by_id = {m["id"]: m for m in api_models if m.get("id")}
     for row in rows:
-        api = index.get(_norm(row["name"]))
+        # the row's own data-model id wins; the display name is only a fallback
+        api = by_id.get(row.get("model_id")) or index.get(_norm(row["name"]))
         if api is None:
-            model_id = _slug(row["name"])
+            model_id = row.get("model_id") or _slug(row["name"])
             old = previous.get(model_id, {})
             print(f"warning: {row['name']!r} not in models endpoint, "
                   f"keeping last known prices for {model_id!r}", file=sys.stderr)
@@ -265,6 +286,8 @@ def build(existing: dict, catalog: dict, model_ids: list[str], console_url: str,
     undocumented = sorted(set(model_ids) - set(catalog))
     if undocumented:
         meta["undocumented_ids"] = undocumented
+    else:
+        meta.pop("undocumented_ids", None)
 
     return {"meta": meta, "models": models}, new_ids
 
@@ -312,6 +335,11 @@ def main(argv=None) -> int:
         return 1
 
     existing = _load_existing(args.data)
+    known = len(existing.get("models", []))
+    if known and len(rows) < known / 2:
+        print(f"error: only {len(rows)} rows parsed, data file has {known} models; "
+              "refusing to overwrite", file=sys.stderr)
+        return 1
     previous = {m.get("id"): m for m in existing.get("models", []) if m.get("id")}
     catalog = build_catalog(rows, api_models, previous)
     payload, new_ids = build(existing, catalog, model_ids, args.console_url, args.models_url)

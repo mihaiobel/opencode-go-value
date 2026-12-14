@@ -2,8 +2,8 @@ name: update-data
 
 on:
   schedule:
-    # daily at 06:00 UTC
-    - cron: "0 6 * * *"
+    # daily at 05:17 UTC (off the full hour, those slots get delayed for hours)
+    - cron: "17 5 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -19,12 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+        uses: actions/checkout@v5
 
       - name: Refresh data/latest.json
         run: python3 scripts/fetch_go.py --data data/latest.json > data/latest.json.tmp && mv data/latest.json.tmp data/latest.json
