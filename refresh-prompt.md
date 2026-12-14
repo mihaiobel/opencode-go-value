@@ -13,15 +13,16 @@ Sources, primary only, never guess:
 - https://opencode.ai/console/go  -> the Go column of the limits table (requests / 5 hr, monthly limit)
   only, not Go Plus. Read req/5h, monthly limit in USD, in/out/cached prices in $/1M.
 - https://opencode.ai/inference/go/v1/models  -> full model ids.
-- https://artificialanalysis.ai/models/<slug>  -> Intelligence Index, Cost per Task in USD,
-  output speed in t/s. If the AA page is missing with a 404, mark it "no AA data", do not guess.
+- https://artificialanalysis.ai/models/<slug>  -> Intelligence Index (v5 scale), Cost per Task in USD,
+  output speed in t/s, each for the best scoring reasoning variant. If the AA page is missing
+  with a 404, mark it "no AA data", do not guess.
 
 Role matrix:
-- orchestrator: largest req/5h among models with AA intel >= 38.
-- dev: maximise AA speed times req/5h at AA intel >= 34 and monthly limit >= $30.
+- orchestrator: largest req/5h among models with AA intel >= 30.
+- dev: maximise AA speed times req/5h at AA intel >= 26 and monthly limit >= $30.
 - reviewer: highest AA intel at req/5h >= 1000 in a model family not used by
   orchestrator, dev or researcher, where a family is the leading letters of the model id.
-- researcher: lowest AA $/Task at req/5h >= 3000, AA intel >= 34, and not the dev model.
+- researcher: lowest AA $/Task at req/5h >= 3000, AA intel >= 26, and not the dev model.
 
 Only consider the models https://opencode.ai/go lists by default, not "show more".
 Models flagged as free are excluded: limited-time only, unstable and

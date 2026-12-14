@@ -24,6 +24,11 @@ jobs:
       - name: Refresh data/latest.json
         run: python3 scripts/fetch_go.py --data data/latest.json > data/latest.json.tmp && mv data/latest.json.tmp data/latest.json
 
+      - name: Refresh Artificial Analysis values
+        # best effort: the Go limits still get published when this source is down
+        continue-on-error: true
+        run: python3 scripts/fetch_aa.py --data data/latest.json > data/latest.json.tmp && python3 -m json.tool data/latest.json.tmp > /dev/null && mv data/latest.json.tmp data/latest.json
+
       - name: Validate JSON
         run: python3 -m json.tool data/latest.json > /dev/null
 
@@ -38,6 +43,7 @@ jobs:
           asof="$(python3 -c 'import json;print(json.load(open("data/latest.json"))["meta"]["as_of"])')"
           git config user.name "opencode-go-value bot"
           git config user.email "actions@users.noreply.github.com"
+          rm -f data/latest.json.tmp
           git add data/latest.json
           git commit -m "data: refresh Go plan catalog (as of ${asof})"
           git push

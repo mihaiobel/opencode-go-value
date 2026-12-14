@@ -42,7 +42,7 @@
             <div><dt>$/month</dt><dd data-field="month">n/a</dd></div>
             <div><dt>AA intel</dt><dd data-field="intel">n/a</dd></div>
           </dl>
-          <p class="pick-reason">Many small turns over long sessions. So it gets the largest req/5h of all models with AA intel 38 or better.</p>
+          <p class="pick-reason">Many small turns over long sessions. So it gets the largest req/5h of all models with AA intel 30 or better.</p>
         </article>
 
         <article class="pick" data-role="dev">
@@ -53,7 +53,7 @@
             <div><dt>$/month</dt><dd data-field="month">n/a</dd></div>
             <div><dt>AA intel</dt><dd data-field="intel">n/a</dd></div>
           </dl>
-          <p class="pick-reason">Runs the most calls per task. Frequency beats peak, so the pick maximises AA speed times req/5h at AA intel 34 or better.</p>
+          <p class="pick-reason">Runs the most calls per task. Frequency beats peak, so the pick maximises AA speed times req/5h at AA intel 26 or better.</p>
         </article>
 
         <article class="pick" data-role="reviewer">
@@ -75,7 +75,7 @@
             <div><dt>$/month</dt><dd data-field="month">n/a</dd></div>
             <div><dt>AA intel</dt><dd data-field="intel">n/a</dd></div>
           </dl>
-          <p class="pick-reason">Reads a lot, writes little. Cheapest AA cost per task at req/5h 3000 or better and AA intel 34 or better.</p>
+          <p class="pick-reason">Reads a lot, writes little. Cheapest AA cost per task at req/5h 3000 or better and AA intel 26 or better.</p>
         </article>
       </div>
     </section>
@@ -115,15 +115,16 @@ Sources, primary only, never guess:
 - <a href="https://opencode.ai/console/go">https://opencode.ai/console/go</a>  -> the Go column of the limits table (requests / 5 hr, monthly limit)
   only, not Go Plus. Read req/5h, monthly limit in USD, in/out/cached prices in $/1M.
 - <a href="https://opencode.ai/inference/go/v1/models">https://opencode.ai/inference/go/v1/models</a>  -> full model ids.
-- <a href="https://artificialanalysis.ai/models/&lt;slug&gt;">https://artificialanalysis.ai/models/&lt;slug&gt;</a>  -> Intelligence Index, Cost per Task in USD,
-  output speed in t/s. If the AA page is missing with a 404, mark it "no AA data", do not guess.
+- <a href="https://artificialanalysis.ai/models/&lt;slug&gt;">https://artificialanalysis.ai/models/&lt;slug&gt;</a>  -> Intelligence Index (v5 scale), Cost per Task in USD,
+  output speed in t/s, each for the best scoring reasoning variant. If the AA page is missing
+  with a 404, mark it "no AA data", do not guess.
 
 Role matrix:
-- orchestrator: largest req/5h among models with AA intel >= 38.
-- dev: maximise AA speed times req/5h at AA intel >= 34 and monthly limit >= $30.
+- orchestrator: largest req/5h among models with AA intel >= 30.
+- dev: maximise AA speed times req/5h at AA intel >= 26 and monthly limit >= $30.
 - reviewer: highest AA intel at req/5h >= 1000 in a model family not used by
   orchestrator, dev or researcher, where a family is the leading letters of the model id.
-- researcher: lowest AA $/Task at req/5h >= 3000, AA intel >= 34, and not the dev model.
+- researcher: lowest AA $/Task at req/5h >= 3000, AA intel >= 26, and not the dev model.
 
 Only consider the models <a href="https://opencode.ai/go">https://opencode.ai/go</a> lists by default, not "show more".
 Models flagged as free are excluded: limited-time only, unstable and

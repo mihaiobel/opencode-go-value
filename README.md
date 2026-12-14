@@ -25,9 +25,9 @@ Live page: https://mihaiobel.github.io/opencode-go-value/
 | `styles.css` | Styling, light and dark mode, no external dependencies |
 | `data/latest.json` | Model data and metadata |
 | `scripts/fetch_go.py` | Refreshes the data from the Go docs, standard library only |
-| `scripts/audit_aa.py` | Looks up Artificial Analysis values for models without data |
+| `scripts/fetch_aa.py` | Refreshes the Artificial Analysis values, standard library only |
 | `refresh-prompt.md` | Prompt to run the same evaluation in any opencode setup |
-| `.github/workflows/update-data.yml` | Daily data refresh at 06:00 UTC |
+| `.github/workflows/update-data.yml` | Daily data refresh at 05:17 UTC |
 | `.github/workflows/pages.yml` | Deploys the page to GitHub Pages |
 
 ## Data sources
@@ -39,8 +39,10 @@ Live page: https://mihaiobel.github.io/opencode-go-value/
 ## Updating the data
 
 `scripts/fetch_go.py` reads the Go tables from the docs and writes the updated JSON to stdout.
-Artificial Analysis values are carried over by model id. New models start without them.
-`meta.featured_ids` is kept as is, so update it by hand when the Go page changes.
+`meta.featured_ids` follows the rows the page shows before "view all".
+`scripts/fetch_aa.py` then refreshes the Artificial Analysis values. A model can have
+several reasoning variants there; the best scoring one is used and named in `aa_variant`.
+The role thresholds in `app.js` are set for Intelligence Index v5.
 
 ```bash
 python3 scripts/fetch_go.py --data data/latest.json > data/latest.json.tmp

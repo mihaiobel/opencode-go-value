@@ -46,12 +46,16 @@ function idDesc(a, b) {
 
 /* ---------- role matrix ---------- */
 
-// orchestrator: biggest req/5h among models with AA intel >= 38.
+// Intelligence floors, on the scale of Intelligence Index v5.
+const INTEL_ORCHESTRATOR = 30;
+const INTEL_WORKER = 26;
+
+// orchestrator: biggest req/5h among models with AA intel >= INTEL_ORCHESTRATOR.
 function pickOrchestrator(models) {
   const pool = models.filter((m) => {
     if (isFree(m)) return false;
     const intel = num(m.aa_intelligence);
-    return intel !== null && intel >= 38;
+    return intel !== null && intel >= INTEL_ORCHESTRATOR;
   });
   pool.sort((a, b) => {
     const d = (num(b.requests_per_5h) ?? -1) - (num(a.requests_per_5h) ?? -1);
@@ -63,7 +67,7 @@ function pickOrchestrator(models) {
   return pool[0] || null;
 }
 
-// dev: highest AA speed × req/5h at intel >= 34 and monthly limit >= $30.
+// dev: highest AA speed × req/5h at intel >= INTEL_WORKER and monthly limit >= $30.
 function pickDev(models) {
   const pool = models.filter((m) => {
     if (isFree(m)) return false;
@@ -72,7 +76,7 @@ function pickDev(models) {
     const limit = num(m.monthly_limit_usd);
     const req = num(m.requests_per_5h);
     return (
-      intel !== null && intel >= 34 &&
+      intel !== null && intel >= INTEL_WORKER &&
       limit !== null && limit >= 30 &&
       speed !== null && req !== null
     );
@@ -81,7 +85,7 @@ function pickDev(models) {
 }
 
 // researcher: cheapest AA-$/Task at req/5h >= 3000 with a usable intelligence
-// floor of >= 34, same bar as dev, and not the dev model.
+// floor of INTEL_WORKER, same bar as dev, and not the dev model.
 function pickResearcher(models, dev) {
   const pool = models.filter((m) => {
     if (isFree(m)) return false;
@@ -89,7 +93,7 @@ function pickResearcher(models, dev) {
     const intel = num(m.aa_intelligence);
     const cost = num(m.aa_cost_per_task);
     const req = num(m.requests_per_5h);
-    return intel !== null && intel >= 34 && cost !== null && req !== null && req >= 3000;
+    return intel !== null && intel >= INTEL_WORKER && cost !== null && req !== null && req >= 3000;
   });
   pool.sort((a, b) => {
     const d = num(a.aa_cost_per_task) - num(b.aa_cost_per_task);
@@ -286,6 +290,8 @@ function renderTable(models, reco) {
     COLUMNS.forEach((col, idx) => {
       const td = document.createElement("td");
       td.textContent = fmtCell(col, m);
+      // which reasoning variant the benchmark value belongs to
+      if (col.key === "aa_intelligence" && m.aa_variant) td.title = m.aa_variant;
       td.dataset.label = col.label;
       if (col.type === "num") td.classList.add("num");
       if (idx === 0) {
@@ -324,7 +330,7 @@ function renderMeta(meta) {
       .replace(")", "");
   }
   const aav = document.getElementById("aa-version");
-  // "Artificial Analysis Intelligence Index v4.3.2" -> "v4.3.2"; the chip label says the rest.
+  // "Artificial Analysis Intelligence Index v5.0.2" -> "v5.0.2"; the chip label says the rest.
   if (aav) {
     const full = meta.aa_index_version || NA;
     const v = /v[\d.]+\s*$/.exec(full);

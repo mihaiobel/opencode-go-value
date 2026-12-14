@@ -14,8 +14,9 @@ What it does
 3. Maps every table row to a model id via the models endpoint (normalized display
    name or id). Prices come from the endpoint's ``cost`` field.
 4. Carries the Artificial Analysis values (aa_intelligence, aa_speed_tps,
-   aa_cost_per_task, aa_status) over from the existing ``data/latest.json`` by model id.
-   ``meta.featured_ids`` (the models opencode.ai/go lists by default) is kept as is.
+   aa_cost_per_task, aa_status, aa_variant) over from the existing ``data/latest.json``
+   by model id; ``scripts/fetch_aa.py`` refreshes them.
+   ``meta.featured_ids`` is set to the rows the page shows before "view all".
 5. Detects new model ids by diffing against the existing file. New models get
    ``aa_status: "no_data"`` and null AA fields (benchmarks are never guessed).
 6. Prints the updated JSON to stdout. Diagnostics go to stderr, so stdout stays
@@ -143,6 +144,7 @@ def parse_console_rows(html: str) -> list[dict]:
         rows.append({
             "name": name or model_id,
             "model_id": model_id,
+            "featured": re.search(r"(?:^|\s)hidden(?:[\s=]|$)", attrs) is None,
             "requests_per_5h": values["requests"],
             "monthly_limit_usd": values["usage"],
         })
@@ -216,6 +218,7 @@ def build_catalog(rows: list[dict], api_models: list[dict],
             "price_out": 0.0 if free else price_out,
             "price_cached": 0.0 if free else price_cached,
             "free": free,
+            "featured": bool(row.get("featured")),
         }
     if not catalog:
         raise ValueError("Go limits table produced an empty catalog")
@@ -254,6 +257,8 @@ def build(existing: dict, catalog: dict, model_ids: list[str], console_url: str,
             # carry AA values over verbatim
             for key in ("aa_intelligence", "aa_speed_tps", "aa_cost_per_task", "aa_status"):
                 out[key] = old.get(key)
+            if old.get("aa_variant"):
+                out["aa_variant"] = old["aa_variant"]
             if not out.get("aa_status"):
                 out["aa_status"] = "no_data"
         else:
@@ -272,7 +277,7 @@ def build(existing: dict, catalog: dict, model_ids: list[str], console_url: str,
 
     meta = dict(existing.get("meta", {}))
     meta["as_of"] = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%d")
-    meta.setdefault("aa_index_version", "Artificial Analysis Intelligence Index v4.3.2")
+    meta.setdefault("aa_index_version", "Artificial Analysis Intelligence Index v5.0.2")
     meta.setdefault("plan", "opencode-go ($10/month)")
     # opencode sources first (current pages), then the non-opencode sources kept as they were
     kept = [u for u in meta.get("source_urls", [])
@@ -282,6 +287,11 @@ def build(existing: dict, catalog: dict, model_ids: list[str], console_url: str,
         meta["new_models"] = new_ids
     else:
         meta.pop("new_models", None)
+    # The models the page shows before "view all", in page order. If the page marks
+    # none or all of them the marker is gone, so the existing list is kept.
+    featured = [mid for mid, entry in catalog.items() if entry.get("featured")]
+    if featured and len(featured) < len(catalog):
+        meta["featured_ids"] = featured
     # ids the models endpoint knows but the Go limits table does not list
     undocumented = sorted(set(model_ids) - set(catalog))
     if undocumented:
