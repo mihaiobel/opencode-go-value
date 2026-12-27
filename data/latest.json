@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-12-26",
+    "as_of": "2026-12-27",
     "aa_index_version": "Artificial Analysis Intelligence Index v5.1.1",
     "plan": "opencode-go ($10/month)",
     "source_urls": [
@@ -57,7 +57,7 @@
       "deepseek-v4.1-flash",
       "hy4-flash"
     ],
-    "aa_as_of": "2026-12-26"
+    "aa_as_of": "2026-12-27"
   },
   "models": [
     {
